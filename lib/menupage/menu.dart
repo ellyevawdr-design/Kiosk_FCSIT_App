@@ -193,7 +193,10 @@ class _MenuState extends State<Menu> {
 
               /// 🔍 SEARCH BAR + 🎤 VOICE
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE8F1FF),
                   borderRadius: BorderRadius.circular(20),
@@ -220,7 +223,9 @@ class _MenuState extends State<Menu> {
                         _isListening ? Icons.mic : Icons.mic_none,
                         color: _isListening ? Colors.red : Colors.black54,
                       ),
-                      onPressed: _isListening ? _stopListening : _startListening,
+                      onPressed: _isListening
+                          ? _stopListening
+                          : _startListening,
                     ),
                   ],
                 ),
@@ -266,9 +271,9 @@ class _MenuState extends State<Menu> {
                 stream: _selectedCategory == "All"
                     ? _firestore.collection('menus').snapshots()
                     : _firestore
-                        .collection('menus')
-                        .where('category', isEqualTo: _selectedCategory)
-                        .snapshots(),
+                          .collection('menus')
+                          .where('category', isEqualTo: _selectedCategory)
+                          .snapshots(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
@@ -289,11 +294,11 @@ class _MenuState extends State<Menu> {
                     itemCount: docs.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.72,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.72,
+                        ),
                     itemBuilder: (context, index) {
                       final data = docs[index].data() as Map<String, dynamic>;
 
@@ -370,20 +375,36 @@ class FoodCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Expanded(child: Image.asset(image!, fit: BoxFit.contain)),
+          Expanded(
+            child: (image == null || image!.trim().isEmpty)
+                ? const Icon(Icons.restaurant, size: 48, color: Colors.white)
+                : Image.asset(
+                    image!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.restaurant,
+                        size: 48,
+                        color: Colors.white,
+                      );
+                    },
+                  ),
+          ),
           const SizedBox(height: 8),
-          Text(name,
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
-          Text(vendorName,
-              style: const TextStyle(color: Colors.white70)),
+          Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(vendorName, style: const TextStyle(color: Colors.white70)),
           Text(price, style: const TextStyle(color: Colors.white70)),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               IconButton(
-                icon:
-                    const Icon(Icons.favorite_border, color: Colors.white),
+                icon: const Icon(Icons.favorite_border, color: Colors.white),
                 onPressed: onFavorite,
               ),
               IconButton(
