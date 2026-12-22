@@ -303,6 +303,17 @@ class _MenuState extends State<Menu> {
                         price: data['price'].toString(),
                         image: data['image'],
                         onAdd: () {
+                          // SIMULATED CR-01: Prevent adding out-of-stock items to cart
+                          final bool isAvailable = data['isAvailable'] ?? true;
+                          if (!isAvailable) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Out of stock — cannot add to cart"),
+                              ),
+                            );
+                            return;
+                          }
+
                           manager.addToCart({
                             "name": data['name'],
                             "vendor_name": data['vendor_name'],
