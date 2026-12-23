@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -22,7 +23,8 @@ class _MenuState extends State<Menu> {
   String _selectedCategory = "All";
   String _searchText = "";
 
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController =
+      TextEditingController();
 
   late stt.SpeechToText _speech;
   bool _isListening = false;
@@ -37,7 +39,22 @@ class _MenuState extends State<Menu> {
     setState(() => _selectedCategory = category);
   }
 
-  /// 🎤 SPEECH TO TEXT
+  // Calculate total cart price
+double _getCartTotal() {
+  double total = 0;
+
+  for (var item in manager.cartItems) {
+    String price = item['price'] ?? '0';
+
+    price = price.replaceAll(RegExp(r'[^0-9.]'), '');
+
+    total += double.tryParse(price) ?? 0;
+  }
+
+  return total;
+}
+
+  /// SPEECH TO TEXT
   Future<void> _startListening() async {
     bool available = await _speech.initialize();
     if (!available) return;
@@ -70,6 +87,78 @@ class _MenuState extends State<Menu> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+
+      // BOTTOM CART SUMMARY BAR
+      bottomNavigationBar: manager.cartItems.isEmpty
+          ? null
+          : Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 15,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, -3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "${manager.cartItems.length} items in cart",
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.black54,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "RM ${_getCartTotal().toStringAsFixed(2)}",
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
+                        ),
+                      ),
+                    ],
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CartPage(),
+                        ),
+                      );
+
+                      if (mounted) {
+                        setState(() {});
+                      }
+                    },
+                    icon: const Icon(Icons.shopping_cart),
+                    label: const Text("View Cart"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -88,8 +177,12 @@ class _MenuState extends State<Menu> {
                       if (value == 'cart') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const CartPage()),
-                        );
+                          MaterialPageRoute(
+                            builder: (_) => const CartPage(),
+                          ),
+                        ).then((_) {
+                          if (mounted) setState(() {});
+                        });
                       } else {
                         Navigator.push(
                           context,
@@ -100,8 +193,14 @@ class _MenuState extends State<Menu> {
                       }
                     },
                     itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'cart', child: Text('Cart')),
-                      PopupMenuItem(value: 'favorite', child: Text('Favorite')),
+                      PopupMenuItem(
+                        value: 'cart',
+                        child: Text('Cart'),
+                      ),
+                      PopupMenuItem(
+                        value: 'favorite',
+                        child: Text('Favorite'),
+                      ),
                     ],
                   ),
                   Row(
@@ -121,13 +220,18 @@ class _MenuState extends State<Menu> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const ProfilePage()),
+                        MaterialPageRoute(
+                          builder: (_) => const ProfilePage(),
+                        ),
                       );
                     },
                     child: const CircleAvatar(
                       radius: 18,
                       backgroundColor: Colors.blue,
-                      child: Icon(Icons.person, color: Colors.white),
+                      child: Icon(
+                        Icons.person,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -191,16 +295,22 @@ class _MenuState extends State<Menu> {
 
               const SizedBox(height: 20),
 
-              /// 🔍 SEARCH BAR + 🎤 VOICE
+              /// SEARCH BAR + VOICE
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE8F1FF),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.search, color: Colors.black54),
+                    const Icon(
+                      Icons.search,
+                      color: Colors.black54,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: TextField(
@@ -217,10 +327,16 @@ class _MenuState extends State<Menu> {
                     ),
                     IconButton(
                       icon: Icon(
-                        _isListening ? Icons.mic : Icons.mic_none,
-                        color: _isListening ? Colors.red : Colors.black54,
+                        _isListening
+                            ? Icons.mic
+                            : Icons.mic_none,
+                        color: _isListening
+                            ? Colors.red
+                            : Colors.black54,
                       ),
-                      onPressed: _isListening ? _stopListening : _startListening,
+                      onPressed: _isListening
+                          ? _stopListening
+                          : _startListening,
                     ),
                   ],
                 ),
@@ -233,7 +349,9 @@ class _MenuState extends State<Menu> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: _categories.map((category) {
-                    final selected = _selectedCategory == category;
+                    final selected =
+                        _selectedCategory == category;
+
                     return GestureDetector(
                       onTap: () => _onCategoryTap(category),
                       child: Container(
@@ -243,13 +361,17 @@ class _MenuState extends State<Menu> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: selected ? Colors.blue : Colors.grey.shade200,
+                          color: selected
+                              ? Colors.blue
+                              : Colors.grey.shade200,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           category,
                           style: TextStyle(
-                            color: selected ? Colors.white : Colors.black87,
+                            color: selected
+                                ? Colors.white
+                                : Colors.black87,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -267,25 +389,39 @@ class _MenuState extends State<Menu> {
                     ? _firestore.collection('menus').snapshots()
                     : _firestore
                         .collection('menus')
-                        .where('category', isEqualTo: _selectedCategory)
+                        .where(
+                          'category',
+                          isEqualTo: _selectedCategory,
+                        )
                         .snapshots(),
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
                   }
 
-                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                    return const Center(child: Text("No menu available"));
+                  if (!snapshot.hasData ||
+                      snapshot.data!.docs.isEmpty) {
+                    return const Center(
+                      child: Text("No menu available"),
+                    );
                   }
 
                   final docs = snapshot.data!.docs.where((doc) {
-                    final name = doc['name'].toString().toLowerCase();
-                    return name.contains(_searchText.toLowerCase());
+                    final name =
+                        doc['name'].toString().toLowerCase();
+
+                    return name.contains(
+                      _searchText.toLowerCase(),
+                    );
                   }).toList();
 
                   return GridView.builder(
                     shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
+                    physics:
+                        const NeverScrollableScrollPhysics(),
                     itemCount: docs.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -295,7 +431,8 @@ class _MenuState extends State<Menu> {
                       childAspectRatio: 0.72,
                     ),
                     itemBuilder: (context, index) {
-                      final data = docs[index].data() as Map<String, dynamic>;
+                      final data = docs[index].data()
+                          as Map<String, dynamic>;
 
                       return FoodCard(
                         name: data['name'],
@@ -303,15 +440,20 @@ class _MenuState extends State<Menu> {
                         price: data['price'].toString(),
                         image: data['image'],
                         onAdd: () {
-                          manager.addToCart({
-                            "name": data['name'],
-                            "vendor_name": data['vendor_name'],
-                            "price": data['price'].toString(),
-                            "image": data['image'],
+                          setState(() {
+                            manager.addToCart({
+                              "name": data['name'],
+                              "vendor_name": data['vendor_name'],
+                              "price": data['price'].toString(),
+                              "image": data['image'],
+                            });
                           });
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Added to Cart")),
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(
+                            const SnackBar(
+                              content: Text("Added to Cart"),
+                            ),
                           );
                         },
                         onFavorite: () {
@@ -322,8 +464,11 @@ class _MenuState extends State<Menu> {
                             "image": data['image'],
                           });
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Added to Favorite")),
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(
+                            const SnackBar(
+                              content: Text("Added to Favorite"),
+                            ),
                           );
                         },
                       );
@@ -342,6 +487,7 @@ class _MenuState extends State<Menu> {
 }
 
 /// ================= FOOD CARD =================
+
 class FoodCard extends StatelessWidget {
   final String name;
   final String vendorName;
@@ -370,24 +516,47 @@ class FoodCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Expanded(child: Image.asset(image!, fit: BoxFit.contain)),
+          Expanded(
+            child: Image.asset(
+              image!,
+              fit: BoxFit.contain,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(name,
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold)),
-          Text(vendorName,
-              style: const TextStyle(color: Colors.white70)),
-          Text(price, style: const TextStyle(color: Colors.white70)),
+          Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            vendorName,
+            style: const TextStyle(
+              color: Colors.white70,
+            ),
+          ),
+          Text(
+            price,
+            style: const TextStyle(
+              color: Colors.white70,
+            ),
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               IconButton(
-                icon:
-                    const Icon(Icons.favorite_border, color: Colors.white),
+                icon: const Icon(
+                  Icons.favorite_border,
+                  color: Colors.white,
+                ),
                 onPressed: onFavorite,
               ),
               IconButton(
-                icon: const Icon(Icons.add_circle, color: Colors.white),
+                icon: const Icon(
+                  Icons.add_circle,
+                  color: Colors.white,
+                ),
                 onPressed: onAdd,
               ),
             ],
