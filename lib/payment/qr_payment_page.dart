@@ -76,7 +76,7 @@ class _QRPaymentPageState extends State<QRPaymentPage> {
         'Date': DateTime.now().toIso8601String(),
       };
 
-      // Add simulation details for DuitNow QR only.
+      // CR-02: Add simulation details for DuitNow QR only.
       if (isDuitNow) {
         orderData['PaymentStatus'] = 'Paid (Simulated)';
         orderData['PaymentSimulation'] = true;
