@@ -375,6 +375,7 @@ class FoodCard extends StatelessWidget {
       ),
       child: Column(
         children: [
+// SIMULATED CR-04: Add image fallback handling on menu cards
           Expanded(
             child: (image == null || image!.trim().isEmpty)
                 ? const Icon(Icons.restaurant, size: 48, color: Colors.white)
