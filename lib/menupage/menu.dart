@@ -439,11 +439,11 @@ class _MenuState extends State<Menu> {
                     itemCount: docs.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.72,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.72,
+                        ),
                     itemBuilder: (context, index) {
                       final data =
                           docs[index].data() as Map<String, dynamic>;
@@ -456,6 +456,17 @@ class _MenuState extends State<Menu> {
 
                         // CR-03: Refresh summary after adding an item
                         onAdd: () {
+                          // SIMULATED CR-01: Prevent adding out-of-stock items to cart
+                          final bool isAvailable = data['isAvailable'] ?? true;
+                          if (!isAvailable) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Out of stock — cannot add to cart"),
+                              ),
+                            );
+                            return;
+                          }
+
                           setState(() {
                             manager.addToCart({
                               "name": data['name'],
@@ -530,11 +541,21 @@ class FoodCard extends StatelessWidget {
       ),
       child: Column(
         children: [
+// SIMULATED CR-04: Add image fallback handling on menu cards
           Expanded(
-            child: Image.asset(
-              image!,
-              fit: BoxFit.contain,
-            ),
+            child: (image == null || image!.trim().isEmpty)
+                ? const Icon(Icons.restaurant, size: 48, color: Colors.white)
+                : Image.asset(
+                    image!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.restaurant,
+                        size: 48,
+                        color: Colors.white,
+                      );
+                    },
+                  ),
           ),
           const SizedBox(height: 8),
           Text(
